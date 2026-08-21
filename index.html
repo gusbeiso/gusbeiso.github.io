@@ -1,1 +1,2984 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Táxi Gestão Pro v1.7 | Raio-X & Metas</title>
+  
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #151d30;
+      --bg-card-hover: #1e2942;
+      --bg-input: #0e1424;
+      --border-color: #263352;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-yellow: #f59e0b;
+      --accent-yellow-light: #fbbf24;
+      --accent-green: #10b981;
+      --accent-lime: #a3e635;
+      --accent-green-bg: rgba(16, 185, 129, 0.15);
+      --accent-red: #ef4444;
+      --accent-red-bg: rgba(239, 68, 68, 0.15);
+      --accent-blue: #38bdf8;
+      --accent-blue-bg: rgba(56, 189, 248, 0.15);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      padding-bottom: 90px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      background: var(--accent-yellow);
+      color: #000;
+      font-weight: 900;
+      font-size: 1.1rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-text h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--accent-yellow-light);
+      font-weight: 500;
+    }
+
+    .quick-odometer {
+      font-size: 0.78rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 20px;
+      color: var(--text-muted);
+    }
+    .quick-odometer span {
+      color: var(--text-main);
+      font-weight: bold;
+    }
+
+    main {
+      padding: 16px;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-yellow-light);
+      flex-shrink: 0;
+    }
+
+    .card-title-text {
+      display: inline;
+    }
+
+    .card-date-badge {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.08);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .period-filter {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      padding: 3px;
+      margin-bottom: 16px;
+      gap: 2px;
+    }
+
+    .period-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 0;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .period-btn.active {
+      background: var(--accent-yellow);
+      color: #000;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    }
+
+    /* Sub-tabs: Geral vs Financeiro vs Performance */
+    .raiox-subnav {
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+
+    .raiox-tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .raiox-tab-btn.active {
+      color: var(--accent-blue);
+      border-bottom-color: var(--accent-blue);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .stat-box.clickable-box {
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .stat-box.clickable-box:hover {
+      border-color: var(--accent-yellow);
+      background: var(--bg-card-hover);
+    }
+    .stat-box.clickable-box:active {
+      transform: scale(0.98);
+    }
+
+    .stat-box.full-width {
+      grid-column: span 2;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .stat-value.green { color: var(--accent-green); }
+    .stat-value.red { color: var(--accent-red); }
+    .stat-value.blue { color: var(--accent-blue); }
+    .stat-value.yellow { color: var(--accent-yellow); }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .progress-wrapper {
+      margin-top: 8px;
+    }
+    .progress-bar-bg {
+      background: #202b44;
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-yellow);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent-yellow);
+      color: #000;
+    }
+
+    .btn-green {
+      background: var(--accent-green);
+      color: #fff;
+    }
+
+    .btn-red {
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+      width: auto;
+      display: inline-block;
+    }
+
+    .type-switcher {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .type-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-muted);
+    }
+
+    .type-tab.active-gain {
+      background: var(--accent-green-bg);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .type-tab.active-expense {
+      background: var(--accent-red-bg);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .edit-mode-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--accent-yellow);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .edit-mode-text {
+      font-size: 0.85rem;
+      color: var(--accent-yellow-light);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .edit-mode-cancel {
+      background: #334155;
+      border: none;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      transition: border-color 0.2s;
+    }
+
+    .list-item.is-editing {
+      border-color: var(--accent-yellow);
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .item-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      padding-right: 8px;
+    }
+
+    .item-cat {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .item-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .item-right {
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-amount {
+      font-size: 1rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .action-icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .action-icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: 2;
+    }
+
+    .action-edit-btn {
+      color: #38bdf8;
+    }
+    .action-edit-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .action-delete-btn {
+      color: #94a3b8;
+    }
+    .action-delete-btn:hover {
+      color: var(--accent-red);
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* =================================================== */
+    /* STYLES: GANHO, EXTRATO & PERFORMANCE                */
+    /* =================================================== */
+    .ganho-meta-tag {
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border-color);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .ganho-meta-tag b {
+      color: var(--text-main);
+    }
+
+    .chart-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chart-row-label {
+      width: 68px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chart-track {
+      flex: 1;
+      height: 14px;
+      background: #0e1424;
+      border-radius: 7px;
+      position: relative;
+      overflow: visible;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .chart-fill {
+      height: 100%;
+      border-radius: 7px;
+      transition: width 0.4s ease;
+    }
+    .chart-fill.under-meta {
+      background: #38bdf8;
+    }
+    .chart-fill.reached-meta {
+      background: var(--accent-lime);
+    }
+    .chart-target-tick {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: #ffffff;
+      z-index: 5;
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+      border-radius: 1px;
+    }
+    .chart-row-val {
+      width: 78px;
+      text-align: right;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .chart-row-val.under { color: #38bdf8; }
+    .chart-row-val.reached { color: var(--accent-lime); }
+    .chart-row-val.zero { color: #64748b; }
+
+    .breakdown-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .breakdown-period {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .breakdown-period-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .breakdown-period-date {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+    .breakdown-stats {
+      display: flex;
+      gap: 14px;
+      text-align: right;
+    }
+    .breakdown-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .breakdown-col-lbl {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .breakdown-col-val {
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .extrato-card-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .extrato-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .extrato-title-date {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+    .extrato-edit-btn {
+      font-size: 0.72rem;
+      color: #38bdf8;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .extrato-edit-btn:hover {
+      text-decoration: underline;
+    }
+    .extrato-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+    .extrato-row-lbl {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+    .extrato-row-val {
+      font-weight: 800;
+    }
+    .extrato-empty {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .perf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    .perf-table th {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 6px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+    .perf-table th:last-child, .perf-table td:last-child {
+      text-align: right;
+    }
+    .perf-table th.text-center, .perf-table td.text-center {
+      text-align: center;
+    }
+    .perf-table td {
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .perf-table tr:last-child td {
+      border-bottom: none;
+    }
+    .perf-period-col {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .perf-val-bold {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .perf-val-blue {
+      font-weight: 800;
+      color: var(--accent-blue);
+    }
+    .perf-ref-green {
+      font-weight: 800;
+      color: var(--accent-lime);
+    }
+    .perf-ref-red {
+      font-weight: 800;
+      color: var(--accent-red);
+    }
+    .perf-ref-gray {
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .calc-preview {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed var(--accent-yellow);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 10px;
+      margin-bottom: 14px;
+    }
+    .calc-preview-title {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: var(--accent-yellow);
+      margin-bottom: 6px;
+    }
+    .calc-preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      text-align: center;
+    }
+    .calc-preview-stat {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .calc-preview-lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .card-fee-box {
+      background: rgba(59, 130, 246, 0.09);
+      border: 1px solid #2563eb;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .card-fee-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .card-fee-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #60a5fa;
+      text-transform: uppercase;
+    }
+    .card-fee-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-input);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 0.82rem;
+    }
+
+    .rate-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .rate-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .rate-card.highlight {
+      border-color: var(--accent-yellow);
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .rate-card-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .rate-card-title {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .cat-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .cat-tag {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-tag-remove {
+      color: var(--accent-red);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px;
+      z-index: 100;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      flex: 1;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      margin-bottom: 3px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-yellow);
+    }
+    .nav-btn.active svg {
+      stroke: var(--accent-yellow);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      border: 1px solid var(--accent-yellow);
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 200;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast">Operação realizada com sucesso!</div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">TAXI</div>
+      <div class="brand-text">
+        <h1>GESTÃO PRO <span style="font-size:0.65rem; color:#64748b; font-weight:normal;">v1.7</span></h1>
+        <p>mide • cupe • sola</p>
+      </div>
+    </div>
+    <div class="quick-odometer">
+      Km Atual: <span id="hdr-odometer">---</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: RAIO-X -->
+    <section id="view-dashboard" class="view-section active">
+      
+      <!-- Period Selector -->
+      <div class="period-filter">
+        <button class="period-btn active" onclick="setPeriod('daily', this)">Diário</button>
+        <button class="period-btn" onclick="setPeriod('weekly', this)">Semanal</button>
+        <button class="period-btn" onclick="setPeriod('monthly', this)">Mensal</button>
+      </div>
+
+      <!-- Sub-navigation: Geral vs Financeiro vs Performance -->
+      <div class="raiox-subnav">
+        <button class="raiox-tab-btn active" id="subtab-geral" onclick="switchRaioXSubTab('geral')">Geral</button>
+        <button class="raiox-tab-btn" id="subtab-financeiro" onclick="switchRaioXSubTab('financeiro')">Financeiro</button>
+        <button class="raiox-tab-btn" id="subtab-performance" onclick="switchRaioXSubTab('performance')">Performance</button>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SUB-ABA 1: GERAL (Balanço do Período + Eficiência)      -->
+      <!-- ======================================================== -->
+      <div id="raiox-container-geral">
+        <!-- Balanço Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              <span class="card-title-text" id="balanco-card-title">Balanço do Período (Diário)</span>
+            </div>
+            <span class="card-date-badge" id="period-date-range">Hoje (18/08)</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Ganhos Líquidos</div>
+              <div class="stat-value green" id="stat-income">R$ 0,00</div>
+              <div class="stat-sub" id="stat-income-runs">0 corridas/entradas</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Gastos Totais</div>
+              <div class="stat-value red" id="stat-expense">R$ 0,00</div>
+              <div class="stat-sub" id="stat-fuel-portion">Combustível: R$ 0,00</div>
+            </div>
+            <div class="stat-box full-width">
+              <div class="stat-label">Lucro Líquido Real</div>
+              <div class="stat-value blue" id="stat-profit">R$ 0,00</div>
+              <div class="stat-sub" id="stat-margin-label">Margem Líquida: 0%</div>
+            </div>
+          </div>
+
+          <div class="progress-wrapper">
+            <div class="stat-label" style="display:flex; justify-content:space-between;">
+              <span>Progresso da Meta</span>
+              <span id="target-pct" style="color:var(--accent-yellow-light); font-weight:bold;">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="target-fill"></div>
+            </div>
+            <div class="progress-labels">
+              <span>Realizado: <b id="target-achieved">R$ 0</b></span>
+              <span>Meta: <b id="target-goal">R$ 0</b></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Eficiência do Veículo Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 19.07 9.17 14.83"/><path d="m14.83 14.83 4.24 4.24"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+              <span class="card-title-text">Eficiência do Veículo & Hodômetro</span>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box clickable-box" id="fuel-consumption-box" onclick="cycleConsumptionMode()" title="Toque para alternar entre Médias: Real, Diária, Semanal e Mensal">
+              <div class="stat-label">
+                <span id="stat-kml-label">Consumo Médio Real</span>
+                <span style="font-size:0.75rem; color:var(--accent-yellow);">🔄</span>
+              </div>
+              <div class="stat-value yellow" id="stat-real-kml">-- Km/L</div>
+              <div class="stat-sub" id="stat-kml-sub">Calculado por hodômetro</div>
+            </div>
+
+            <div class="stat-box">
+              <div class="stat-label">Custo Combustível/Km</div>
+              <div class="stat-value" id="stat-cost-per-km">R$ --</div>
+              <div class="stat-sub" id="stat-cost-sub">Por km rodado</div>
+            </div>
+          </div>
+          <div style="font-size:0.75rem; color:var(--text-muted); background:var(--bg-input); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-color);">
+            💡 <b>Dica:</b> Toque no cartão de <b>Consumo Médio</b> para alternar instantaneamente entre a média Geral, Diária, Semanal e Mensal.
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SUB-ABA 2: FINANCEIRO (Ganho + Extrato Detalhado)        -->
+      <!-- ======================================================== -->
+      <div id="raiox-container-financeiro" style="display: none;">
+        <!-- Ganho Card -->
+        <div class="card" id="card-ganho-section">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-title-text" id="ganho-section-title">Ganho diário</span>
+            </div>
+            <span class="ganho-meta-tag" id="ganho-section-meta">Meta: <b>R$ 0,00</b></span>
+          </div>
+          <div id="ganho-bars-container" style="margin-bottom: 16px;"></div>
+          <div id="ganho-breakdown-container"></div>
+        </div>
+
+        <!-- Extrato Detalhado Card -->
+        <div class="card" id="card-extrato-section">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-title-text" id="extrato-section-title">Extrato diário</span>
+            </div>
+          </div>
+          <div id="extrato-cards-container"></div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SUB-ABA 3: PERFORMANCE (Rendimento, Ganho/Km, Economia)  -->
+      <!-- ======================================================== -->
+      <div id="raiox-container-performance" style="display: none;">
+        
+        <!-- 1. Rendimento Km/L Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-title-text">Rendimento Km/L</span>
+            </div>
+            <span class="ganho-meta-tag" id="perf-rendimento-badge">Média: <b>10.0 km/l</b></span>
+          </div>
+          <table class="perf-table">
+            <thead>
+              <tr>
+                <th id="perf-th-period-1">Dia</th>
+                <th class="text-center">Rodagem</th>
+                <th class="text-center">Média</th>
+                <th>Referência</th>
+              </tr>
+            </thead>
+            <tbody id="perf-table-rendimento-body"></tbody>
+          </table>
+        </div>
+
+        <!-- 2. Ganho/Km Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-title-text">Ganho/Km</span>
+            </div>
+            <span class="ganho-meta-tag" id="perf-ganhokm-badge">Média: <b>R$ 0,00/km</b></span>
+          </div>
+          <table class="perf-table">
+            <thead>
+              <tr>
+                <th id="perf-th-period-2">Dia</th>
+                <th class="text-center">Ganho</th>
+                <th class="text-center">Ganho/km</th>
+                <th>Referência</th>
+              </tr>
+            </thead>
+            <tbody id="perf-table-ganhokm-body"></tbody>
+          </table>
+        </div>
+
+        <!-- 3. Economia (Combustível) Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-title-text">Economia</span>
+            </div>
+            <span class="ganho-meta-tag" id="perf-economia-badge">Média: <b>R$ 0,00/L</b></span>
+          </div>
+          <div id="perf-economia-bars" style="margin-bottom: 14px;"></div>
+          <div id="perf-economia-cards"></div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- VIEW 2: LANÇAMENTOS (Caixa) -->
+    <section id="view-cashflow" class="view-section">
+      <div class="card" id="card-cashflow-form">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-text" id="cf-form-title">Novo Lançamento Financeiro</span>
+          </div>
+        </div>
+
+        <div class="edit-mode-banner" id="cf-edit-banner">
+          <div class="edit-mode-text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Editando Lançamento
+          </div>
+          <button type="button" class="edit-mode-cancel" onclick="cancelCashflowEdit()">Cancelar Edição</button>
+        </div>
+
+        <div class="type-switcher">
+          <div class="type-tab active-gain" id="tab-type-gain" onclick="setCashflowType('gain')">📈 + Ganho (Corrida)</div>
+          <div class="type-tab" id="tab-type-expense" onclick="setCashflowType('expense')">📉 - Gasto (Despesa)</div>
+        </div>
+
+        <form id="form-cashflow" onsubmit="handleSaveCashflow(event)">
+          <input type="hidden" id="cf-edit-id" value="">
+
+          <div class="form-group">
+            <label id="cf-amount-label">Valor Bruto da Corrida (R$)*</label>
+            <input type="number" step="0.01" id="cf-amount" placeholder="0,00" required autofocus oninput="updateCardFeeCalculation()">
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label>Forma de Pagamento*</label>
+              <select id="cf-payment" onchange="onPaymentMethodChange()">
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="PIX">PIX</option>
+                <option value="Débito">Débito (Maquininha)</option>
+                <option value="Crédito">Crédito (Maquininha)</option>
+                <option value="App / Voucher">App / Cooperativa</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Categoria*</label>
+              <select id="cf-category" required></select>
+            </div>
+          </div>
+
+          <div class="card-fee-box" id="card-fee-container">
+            <div class="card-fee-header">
+              <span class="card-fee-title">💳 Desconto da Maquininha</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);">Ajuste a taxa se necessário</span>
+            </div>
+            <div class="row-2" style="margin-bottom:8px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:0.72rem;">Taxa da Maquininha (%)</label>
+                <input type="number" step="0.01" id="cf-card-fee-rate" value="1.99" oninput="updateCardFeeCalculation()">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:0.72rem;">Desconto da Taxa (R$)</label>
+                <input type="text" id="cf-card-fee-amount" readonly style="background:rgba(239, 68, 68, 0.1); color:var(--accent-red); font-weight:bold;">
+              </div>
+            </div>
+            <div class="card-fee-summary">
+              <span>Valor Líquido na Conta:</span>
+              <b style="color:var(--accent-green); font-size:1.05rem;" id="cf-card-net-display">R$ 0,00</b>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label>Data</label>
+              <input type="date" id="cf-date" required>
+            </div>
+            <div class="form-group">
+              <label>Descrição / Observação</label>
+              <input type="text" id="cf-note" placeholder="Ex: Corrida Ponto Central">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-green" id="cf-submit-btn">Salvar Ganho</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-text">Suas Categorias Personalizadas</span>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+          Você tem total liberdade para criar as categorias do seu dia a dia de taxista:
+        </p>
+        
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="text" id="new-cat-name" placeholder="Nome da nova categoria...">
+          <select id="new-cat-type" style="width:130px;">
+            <option value="gain">Ganho</option>
+            <option value="expense">Gasto</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="handleAddCategory()">Adicionar</button>
+        </div>
+
+        <label style="font-size:0.75rem; color:var(--accent-green);">Categorias de Ganhos:</label>
+        <div class="cat-tags" id="gain-categories-list"></div>
+
+        <label style="font-size:0.75rem; color:var(--accent-red); margin-top:12px;">Categorias de Gastos:</label>
+        <div class="cat-tags" id="expense-categories-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-text">Histórico Completo de Caixa</span>
+          </div>
+        </div>
+        <div class="item-list" id="cashflow-full-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ABASTECIMENTO COM CÁLCULO EXATO -->
+    <section id="view-fuel" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M15 10h4a2 2 0 0 1 2 2v7a3 3 0 0 1-6 0v-4"/><path d="M3 22h12"/></svg>
+            <span class="card-title-text">Registrar Abastecimento</span>
+          </div>
+        </div>
+
+        <form id="form-fuel" onsubmit="handleSaveFuel(event)">
+          <div class="row-2">
+            <div class="form-group">
+              <label>Hodômetro Anterior (Km)</label>
+              <input type="number" id="fuel-prev-odo" placeholder="Ex: 145000" oninput="calculateFuelLive()">
+            </div>
+            <div class="form-group">
+              <label>Hodômetro Atual (Km)*</label>
+              <input type="number" id="fuel-curr-odo" placeholder="Ex: 145380" required oninput="calculateFuelLive()">
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div class="form-group">
+              <label>Combustível</label>
+              <select id="fuel-type" onchange="calculateFuelLive()">
+                <option value="Gasolina" selected>Gasolina</option>
+                <option value="Etanol">Etanol</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Litros Abastecidos*</label>
+              <input type="number" step="0.001" id="fuel-liters" placeholder="Ex: 45.2" required oninput="onFuelLitersChanged()">
+            </div>
+            <div class="form-group">
+              <label>Preço / Litro (R$)</label>
+              <input type="number" step="0.01" id="fuel-price-per-l" placeholder="Ex: 5.89" oninput="onFuelPricePerLiterChanged()">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Valor Total do Abastecimento (R$)*</label>
+            <input type="number" step="0.01" id="fuel-total-cost" placeholder="R$ 0,00" required oninput="onFuelTotalCostChanged()">
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label>Data</label>
+              <input type="date" id="fuel-date" required>
+            </div>
+            <div class="form-group">
+              <label>Posto / Observação</label>
+              <input type="text" id="fuel-station" placeholder="Ex: Posto Ipiranga">
+            </div>
+          </div>
+
+          <div class="calc-preview" id="fuel-calc-preview">
+            <div class="calc-preview-title">📐 CÁLCULO EXATO DESTE TANQUE</div>
+            <div class="calc-preview-grid">
+              <div>
+                <div class="calc-preview-stat" id="prev-km-diff">0 Km</div>
+                <div class="calc-preview-lbl">Distância Rodada</div>
+              </div>
+              <div>
+                <div class="calc-preview-stat" id="prev-kml" style="color:var(--accent-yellow);">0.0 Km/L</div>
+                <div class="calc-preview-lbl">Consumo Médio Real</div>
+              </div>
+              <div>
+                <div class="calc-preview-stat" id="prev-cost-km">R$ 0,00</div>
+                <div class="calc-preview-lbl">Custo por Km</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Salvar e Lançar no Fluxo de Caixa</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-text">Histórico de Abastecimentos</span>
+          </div>
+        </div>
+        <div class="item-list" id="fuel-history-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CALCULADORA DE METAS & CUSTOS -->
+    <section id="view-calculator" class="view-section">
+      <div class="card" style="border-color: var(--accent-yellow); background: linear-gradient(180deg, #182239 0%, #111827 100%);">
+        <div class="card-header">
+          <div class="card-title" style="color:var(--accent-yellow);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+            <span class="card-title-text">Seu Raio-X de Metas (Mínimos p/ Lucrar)</span>
+          </div>
+        </div>
+
+        <div class="rate-card-grid">
+          <div class="rate-card">
+            <div class="rate-card-title">Custo Operacional / Km</div>
+            <div class="rate-card-val red" id="calc-cost-km">R$ 0,00</div>
+            <div class="stat-sub">Combustível + Custos Fixos</div>
+          </div>
+          <div class="rate-card">
+            <div class="rate-card-title">Custo Operacional / Hora</div>
+            <div class="rate-card-val red" id="calc-cost-hr">R$ 0,00</div>
+            <div class="stat-sub">Despesa por hora trabalhada</div>
+          </div>
+
+          <div class="rate-card highlight">
+            <div class="rate-card-title">Meta de Ganho / Km</div>
+            <div class="rate-card-val yellow" id="calc-target-km">R$ 0,00</div>
+            <div class="stat-sub">Preço mínimo p/ corrida render</div>
+          </div>
+          <div class="rate-card highlight">
+            <div class="rate-card-title">Meta de Ganho / Hora</div>
+            <div class="rate-card-val yellow" id="calc-target-hr">R$ 0,00</div>
+            <div class="stat-sub">Faturamento bruto / hora</div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08);">
+          <div class="stat-label" style="margin-bottom:8px;">Faturamento Bruto Necessário (Pagar Despesas + Seu Lucro):</div>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; text-align:center;">
+            <div style="background:var(--bg-input); padding:8px; border-radius:8px; border:1px solid var(--border-color);">
+              <div style="font-size:0.7rem; color:var(--text-muted);">POR DIA</div>
+              <div style="font-size:0.95rem; font-weight:800; color:var(--accent-green);" id="calc-gross-day">R$ 0,00</div>
+            </div>
+            <div style="background:var(--bg-input); padding:8px; border-radius:8px; border:1px solid var(--border-color);">
+              <div style="font-size:0.7rem; color:var(--text-muted);">POR SEMANA</div>
+              <div style="font-size:0.95rem; font-weight:800; color:var(--accent-green);" id="calc-gross-week">R$ 0,00</div>
+            </div>
+            <div style="background:var(--bg-input); padding:8px; border-radius:8px; border:1px solid var(--border-color);">
+              <div style="font-size:0.7rem; color:var(--text-muted);">POR MÊS</div>
+              <div style="font-size:0.95rem; font-weight:800; color:var(--accent-green);" id="calc-gross-month">R$ 0,00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-text">Parâmetros de Trabalho e Custos</span>
+          </div>
+        </div>
+
+        <div style="font-size:0.85rem; font-weight:bold; color:var(--accent-yellow-light); margin-bottom:8px;">1. Rotina de Trabalho</div>
+        <div class="row-3">
+          <div class="form-group">
+            <label>Dias/Semana</label>
+            <select id="cfg-days-week" onchange="recalculateRates()">
+              <option value="1">1 dia</option>
+              <option value="2">2 dias</option>
+              <option value="3">3 dias</option>
+              <option value="4">4 dias</option>
+              <option value="5">5 dias</option>
+              <option value="6" selected>6 dias</option>
+              <option value="7">7 dias</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Horas/Dia</label>
+            <input type="number" id="cfg-hours-day" value="10" step="0.5" oninput="recalculateRates()">
+          </div>
+          <div class="form-group">
+            <label>Km Rodados/Dia</label>
+            <input type="number" id="cfg-km-day" value="180" oninput="recalculateRates()">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Meta de Lucro Líquido Semanal (R$ na sua mão)</label>
+          <input type="number" id="cfg-target-profit-week" placeholder="0" value="1500" step="50" oninput="recalculateRates()" style="border-color:var(--accent-green); font-weight:bold;">
+          <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;">Deixe 0 ou em branco caso queira calcular apenas o faturamento para pagar despesas.</div>
+        </div>
+
+        <div style="font-size:0.85rem; font-weight:bold; color:var(--accent-yellow-light); margin-top:14px; margin-bottom:8px;">2. Taxas da sua Maquininha (Padrão)</div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Taxa Débito Padrão (%)</label>
+            <input type="number" step="0.01" id="cfg-rate-debit" placeholder="0" value="1.99" oninput="saveConfig()">
+          </div>
+          <div class="form-group">
+            <label>Taxa Crédito Padrão (%)</label>
+            <input type="number" step="0.01" id="cfg-rate-credit" placeholder="0" value="3.49" oninput="saveConfig()">
+          </div>
+        </div>
+
+        <div style="font-size:0.85rem; font-weight:bold; color:var(--accent-yellow-light); margin-top:14px; margin-bottom:8px;">3. Informações do Veículo</div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Situação do Veículo</label>
+            <select id="cfg-vehicle-status" onchange="recalculateRates()">
+              <option value="Próprio">Próprio</option>
+              <option value="Financiado">Financiado</option>
+              <option value="Alugado">Alugado</option>
+              <option value="Aluguel Privado">Aluguel Privado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Placa do Veículo</label>
+            <input type="text" id="cfg-vehicle-plate" placeholder="ABC-1D23" oninput="saveConfig()">
+          </div>
+        </div>
+
+        <div style="font-size:0.85rem; font-weight:bold; color:var(--accent-yellow-light); margin-top:14px; margin-bottom:8px;">4. Custos Fixos & Manutenção</div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Financiamento/Aluguel (R$/Mês)</label>
+            <input type="number" id="cfg-cost-finan" placeholder="0" value="0" step="50" oninput="recalculateRates()">
+          </div>
+          <div class="form-group">
+            <label>Manutenção Estimada (R$/Mês)</label>
+            <input type="number" id="cfg-cost-maint" placeholder="0" value="350" step="50" oninput="recalculateRates()">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Seguro (R$/Mês)</label>
+            <input type="number" id="cfg-cost-insurance" placeholder="0" value="280" step="20" oninput="recalculateRates()">
+          </div>
+          <div class="form-group">
+            <label>Outros Custos (R$/Mês)</label>
+            <input type="number" id="cfg-cost-other" placeholder="0" value="100" step="20" oninput="recalculateRates()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Impostos e Taxas Anuais (IPVA + Alvará/Vistoria R$/Ano)</label>
+          <input type="number" id="cfg-cost-annual-tax" placeholder="0" value="1200" step="100" oninput="recalculateRates()">
+          <div style="font-size:0.7rem; color:var(--text-muted); margin-top:3px;">O app rateia esse valor automaticamente em 12 meses.</div>
+        </div>
+
+        <div style="font-size:0.85rem; font-weight:bold; color:var(--accent-yellow-light); margin-top:14px; margin-bottom:8px;">5. Parâmetros de Combustível</div>
+        <div class="row-3">
+          <div class="form-group">
+            <label>Combustível</label>
+            <select id="cfg-fuel-type" onchange="recalculateRates()">
+              <option value="Gasolina" selected>Gasolina</option>
+              <option value="Etanol">Etanol</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Autonomia (Km/L)</label>
+            <input type="number" id="cfg-fuel-kml" placeholder="0" value="10.0" step="0.1" oninput="recalculateRates()">
+          </div>
+          <div class="form-group">
+            <label>Preço/L (R$)</label>
+            <input type="number" id="cfg-fuel-price" placeholder="0" value="5.89" step="0.01" oninput="recalculateRates()">
+          </div>
+        </div>
+        <div id="cfg-fuel-kml-sync-hint" style="font-size:0.72rem; color:var(--accent-yellow-light); margin-top:-6px; margin-bottom:12px;">
+          ⚡ Autonomia sincronizada automaticamente com o Consumo Médio Semanal da semana atual.
+        </div>
+
+        <button class="btn btn-primary" onclick="saveConfig(true)">Salvar Parâmetros</button>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-text">Gerenciamento de Dados</span>
+          </div>
+        </div>
+        <input type="file" id="import-file-input" accept=".json" style="display:none;" onchange="handleFileImport(event)">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="exportDataJSON()">Exportar Backup (JSON)</button>
+          <button class="btn btn-secondary btn-sm" onclick="triggerImportDialog()">Importar Backup (JSON)</button>
+          <button class="btn btn-red btn-sm" onclick="clearAllData()">Limpar Todos os Dados</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchView('view-dashboard', this)">
+      <svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+      Raio-X
+    </button>
+    <button class="nav-btn" onclick="switchView('view-cashflow', this)">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Caixa
+    </button>
+    <button class="nav-btn" onclick="switchView('view-fuel', this)">
+      <svg viewBox="0 0 24 24"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M15 10h4a2 2 0 0 1 2 2v7a3 3 0 0 1-6 0v-4"/><path d="M3 22h12"/></svg>
+      Abastecer
+    </button>
+    <button class="nav-btn" onclick="switchView('view-calculator', this)">
+      <svg viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
+      Metas
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY_CONFIG = 'taxi_config_v1';
+    const STORAGE_KEY_CATEGORIES = 'taxi_categories_v1';
+    const STORAGE_KEY_CASHFLOW = 'taxi_cashflow_v1';
+    const STORAGE_KEY_FUEL = 'taxi_fuel_v1';
+
+    let currentPeriod = 'daily';
+    let currentRaioXSubTab = 'geral'; // 'geral', 'financeiro' or 'performance'
+    let currentCashflowType = 'gain';
+    let editingCashflowId = null;
+
+    const consumptionCycle = ['real', 'daily', 'weekly', 'monthly'];
+    let currentConsumptionIndex = 0;
+
+    const defaultCategories = {
+      gain: [
+        'Corrida Dinheiro',
+        'Corrida PIX',
+        'Corrida Cartão Débito',
+        'Corrida Cartão Crédito',
+        'Ponto de Táxi',
+        'App / Cooperativa',
+        'Viagem Particular',
+        'Outro Ganho'
+      ],
+      expense: [
+        'Combustível',
+        'Alimentação / Lanche',
+        'Lavagem do Táxi',
+        'Manutenção / Oficina',
+        'Borracharia / Pneu',
+        'Estacionamento / Pedágio',
+        'Outra Despesa'
+      ]
+    };
+
+    const defaultConfig = {
+      daysWeek: 6,
+      hoursDay: 10,
+      kmDay: 180,
+      targetProfitWeek: 1500,
+      rateDebit: 1.99,
+      rateCredit: 3.49,
+      vehicleStatus: 'Próprio',
+      plate: '',
+      costFinan: 0,
+      costMaint: 350,
+      costInsurance: 280,
+      costOther: 100,
+      costAnnualTax: 1200,
+      fuelType: 'Gasolina',
+      fuelKml: 10.0,
+      fuelPrice: 5.89
+    };
+
+    function parseNum(val, fallback = 0) {
+      if (val === null || val === undefined) return fallback;
+      const s = String(val).trim();
+      if (s === '') return fallback;
+      const n = parseFloat(s);
+      return isNaN(n) ? fallback : n;
+    }
+
+    function getFieldNum(id, fallback = 0) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      return parseNum(el.value, fallback);
+    }
+
+    // Helper: Local time ISO string (YYYY-MM-DD) avoiding UTC offset issues
+    function getLocalIsoDate(d = new Date()) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    let appConfig = loadStorage(STORAGE_KEY_CONFIG, null) || loadStorage('taxi_gigu_config_v1', defaultConfig);
+    
+    appConfig.targetProfitWeek = appConfig.targetProfitWeek !== undefined ? parseNum(appConfig.targetProfitWeek, 0) : 1500;
+    appConfig.rateDebit = appConfig.rateDebit !== undefined ? parseNum(appConfig.rateDebit, 0) : 1.99;
+    appConfig.rateCredit = appConfig.rateCredit !== undefined ? parseNum(appConfig.rateCredit, 0) : 3.49;
+    appConfig.costFinan = parseNum(appConfig.costFinan, 0);
+    appConfig.costMaint = appConfig.costMaint !== undefined ? parseNum(appConfig.costMaint, 0) : 350;
+    appConfig.costInsurance = appConfig.costInsurance !== undefined ? parseNum(appConfig.costInsurance, 0) : 280;
+    appConfig.costOther = appConfig.costOther !== undefined ? parseNum(appConfig.costOther, 0) : 100;
+    appConfig.costAnnualTax = appConfig.costAnnualTax !== undefined ? parseNum(appConfig.costAnnualTax, 0) : 1200;
+    appConfig.fuelKml = appConfig.fuelKml !== undefined ? parseNum(appConfig.fuelKml, 0) : 10.0;
+    appConfig.fuelPrice = appConfig.fuelPrice !== undefined ? parseNum(appConfig.fuelPrice, 0) : 5.89;
+    if (!['Gasolina', 'Etanol'].includes(appConfig.fuelType)) appConfig.fuelType = 'Gasolina';
+
+    let appCategories = loadStorage(STORAGE_KEY_CATEGORIES, defaultCategories);
+    let appCashflow = loadStorage(STORAGE_KEY_CASHFLOW, []);
+    let appFuel = loadStorage(STORAGE_KEY_FUEL, []);
+
+    function loadStorage(key, fallback) {
+      try {
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveStorage(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2500);
+    }
+
+    function formatBRL(val) {
+      return (val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(dateStr) {
+      if (!dateStr) return '';
+      const [year, month, day] = dateStr.split('-');
+      return `${day}/${month}`;
+    }
+
+    function toIsoDate(d) {
+      return getLocalIsoDate(d);
+    }
+
+    function getCurrentWeekDateRange() {
+      const now = new Date();
+      const currentDayOfWeek = now.getDay();
+      const distanceToMonday = (currentDayOfWeek === 0 ? -6 : 1) - currentDayOfWeek;
+      
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + distanceToMonday);
+
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      return {
+        startDateStr: toIsoDate(monday),
+        endDateStr: toIsoDate(sunday),
+        label: `${formatDateBR(toIsoDate(monday))} a ${formatDateBR(toIsoDate(sunday))}`
+      };
+    }
+
+    function getCurrentWeekAverageKml() {
+      const weekRange = getCurrentWeekDateRange();
+      const weeklyFuels = appFuel.filter(f => f.date >= weekRange.startDateStr && f.date <= weekRange.endDateStr && f.realKml > 0);
+      if (weeklyFuels.length > 0) {
+        const totalKm = weeklyFuels.reduce((acc, cur) => acc + (cur.diffKm || 0), 0);
+        const totalLiters = weeklyFuels.reduce((acc, cur) => acc + (cur.liters || 0), 0);
+        if (totalLiters > 0) return Number((totalKm / totalLiters).toFixed(2));
+        return Number((weeklyFuels.reduce((acc, cur) => acc + cur.realKml, 0) / weeklyFuels.length).toFixed(2));
+      }
+      return null;
+    }
+
+    function syncWeeklyKmlToConfig() {
+      const weeklyKml = getCurrentWeekAverageKml();
+      const hintEl = document.getElementById('cfg-fuel-kml-sync-hint');
+
+      if (weeklyKml !== null && weeklyKml > 0) {
+        appConfig.fuelKml = weeklyKml;
+        saveStorage(STORAGE_KEY_CONFIG, appConfig);
+        const kmlInput = document.getElementById('cfg-fuel-kml');
+        if (kmlInput) kmlInput.value = weeklyKml;
+        if (hintEl) hintEl.innerText = `⚡ Autonomia sincronizada: ${weeklyKml} Km/L (Média da Semana Atual).`;
+      } else {
+        if (hintEl) hintEl.innerText = `⚡ Sem abastecimentos na semana atual. Utilizando autonomia padrão/estimada (${appConfig.fuelKml} Km/L).`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const todayIso = getLocalIsoDate();
+      document.getElementById('cf-date').value = todayIso;
+      document.getElementById('fuel-date').value = todayIso;
+
+      syncWeeklyKmlToConfig();
+      initConfigFormValues();
+      renderCategoryOptions();
+      renderCategoryBadges();
+      recalculateRates();
+      updateDashboard();
+      renderCashflowList();
+      renderFuelHistory();
+      updateLatestOdometerHeader();
+      onPaymentMethodChange();
+    });
+
+    function switchRaioXSubTab(tabName) {
+      currentRaioXSubTab = tabName;
+      document.getElementById('subtab-geral').className = tabName === 'geral' ? 'raiox-tab-btn active' : 'raiox-tab-btn';
+      document.getElementById('subtab-financeiro').className = tabName === 'financeiro' ? 'raiox-tab-btn active' : 'raiox-tab-btn';
+      document.getElementById('subtab-performance').className = tabName === 'performance' ? 'raiox-tab-btn active' : 'raiox-tab-btn';
+
+      document.getElementById('raiox-container-geral').style.display = tabName === 'geral' ? 'block' : 'none';
+      document.getElementById('raiox-container-financeiro').style.display = tabName === 'financeiro' ? 'block' : 'none';
+      document.getElementById('raiox-container-performance').style.display = tabName === 'performance' ? 'block' : 'none';
+
+      updateDashboard();
+    }
+
+    function switchView(viewId, btnEl) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+
+      if (btnEl) {
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+
+      if (viewId === 'view-dashboard') updateDashboard();
+      if (viewId === 'view-cashflow') {
+        renderCashflowList();
+        onPaymentMethodChange();
+      }
+      if (viewId === 'view-fuel') {
+        prefillFuelForm();
+        renderFuelHistory();
+      }
+      if (viewId === 'view-calculator') {
+        syncWeeklyKmlToConfig();
+        recalculateRates();
+      }
+    }
+
+    function updateLatestOdometerHeader() {
+      if (appFuel.length > 0) {
+        const latest = appFuel[0].currOdo;
+        document.getElementById('hdr-odometer').innerText = `${latest.toLocaleString()} km`;
+      } else {
+        document.getElementById('hdr-odometer').innerText = '---';
+      }
+    }
+
+    function initConfigFormValues() {
+      document.getElementById('cfg-days-week').value = appConfig.daysWeek !== undefined ? appConfig.daysWeek : 6;
+      document.getElementById('cfg-hours-day').value = appConfig.hoursDay !== undefined ? appConfig.hoursDay : 10;
+      document.getElementById('cfg-km-day').value = appConfig.kmDay !== undefined ? appConfig.kmDay : 180;
+      
+      document.getElementById('cfg-target-profit-week').value = appConfig.targetProfitWeek !== undefined ? appConfig.targetProfitWeek : 0;
+      document.getElementById('cfg-rate-debit').value = appConfig.rateDebit !== undefined ? appConfig.rateDebit : 0;
+      document.getElementById('cfg-rate-credit').value = appConfig.rateCredit !== undefined ? appConfig.rateCredit : 0;
+      document.getElementById('cfg-vehicle-status').value = appConfig.vehicleStatus || 'Próprio';
+      document.getElementById('cfg-vehicle-plate').value = appConfig.plate || '';
+      document.getElementById('cfg-cost-finan').value = appConfig.costFinan !== undefined ? appConfig.costFinan : 0;
+      document.getElementById('cfg-cost-maint').value = appConfig.costMaint !== undefined ? appConfig.costMaint : 0;
+      document.getElementById('cfg-cost-insurance').value = appConfig.costInsurance !== undefined ? appConfig.costInsurance : 0;
+      document.getElementById('cfg-cost-other').value = appConfig.costOther !== undefined ? appConfig.costOther : 0;
+      document.getElementById('cfg-cost-annual-tax').value = appConfig.costAnnualTax !== undefined ? appConfig.costAnnualTax : 0;
+      document.getElementById('cfg-fuel-type').value = appConfig.fuelType || 'Gasolina';
+      document.getElementById('cfg-fuel-kml').value = appConfig.fuelKml !== undefined ? appConfig.fuelKml : 10.0;
+      document.getElementById('cfg-fuel-price').value = appConfig.fuelPrice !== undefined ? appConfig.fuelPrice : 5.89;
+    }
+
+    function readConfigInputs() {
+      return {
+        daysWeek: parseNum(document.getElementById('cfg-days-week').value, 6),
+        hoursDay: getFieldNum('cfg-hours-day', 10),
+        kmDay: getFieldNum('cfg-km-day', 180),
+        targetProfitWeek: getFieldNum('cfg-target-profit-week', 0),
+        rateDebit: getFieldNum('cfg-rate-debit', 0),
+        rateCredit: getFieldNum('cfg-rate-credit', 0),
+        vehicleStatus: document.getElementById('cfg-vehicle-status').value,
+        plate: document.getElementById('cfg-vehicle-plate').value.trim(),
+        costFinan: getFieldNum('cfg-cost-finan', 0),
+        costMaint: getFieldNum('cfg-cost-maint', 0),
+        costInsurance: getFieldNum('cfg-cost-insurance', 0),
+        costOther: getFieldNum('cfg-cost-other', 0),
+        costAnnualTax: getFieldNum('cfg-cost-annual-tax', 0),
+        fuelType: document.getElementById('cfg-fuel-type').value,
+        fuelKml: getFieldNum('cfg-fuel-kml', 0),
+        fuelPrice: getFieldNum('cfg-fuel-price', 0)
+      };
+    }
+
+    function recalculateRates() {
+      appConfig = readConfigInputs();
+
+      const daysMonth = (appConfig.daysWeek * 52) / 12;
+      const hoursMonth = daysMonth * (appConfig.hoursDay || 0);
+      const kmMonth = daysMonth * (appConfig.kmDay || 0);
+
+      const monthlyTax = (appConfig.costAnnualTax || 0) / 12;
+      const fixedMonthlyCosts = (appConfig.costFinan || 0) + (appConfig.costMaint || 0) + (appConfig.costInsurance || 0) + (appConfig.costOther || 0) + monthlyTax;
+      
+      const fuelCostPerKm = appConfig.fuelKml > 0 ? ((appConfig.fuelPrice || 0) / appConfig.fuelKml) : 0;
+      const fixedCostPerKm = kmMonth > 0 ? (fixedMonthlyCosts / kmMonth) : 0;
+      const totalCostPerKm = fixedCostPerKm + fuelCostPerKm;
+      const totalCostPerHour = hoursMonth > 0 ? ((fixedMonthlyCosts + (fuelCostPerKm * kmMonth)) / hoursMonth) : 0;
+
+      const targetProfitMonth = ((appConfig.targetProfitWeek || 0) * 52) / 12;
+      const targetProfitDay = daysMonth > 0 ? (targetProfitMonth / daysMonth) : 0;
+
+      const grossNeededMonth = fixedMonthlyCosts + (fuelCostPerKm * kmMonth) + targetProfitMonth;
+      const grossNeededWeek = (grossNeededMonth * 12) / 52;
+      const grossNeededDay = daysMonth > 0 ? (grossNeededMonth / daysMonth) : 0;
+
+      const targetPerKm = kmMonth > 0 ? (grossNeededMonth / kmMonth) : 0;
+      const targetPerHour = hoursMonth > 0 ? (grossNeededMonth / hoursMonth) : 0;
+
+      document.getElementById('calc-cost-km').innerText = formatBRL(totalCostPerKm) + '/km';
+      document.getElementById('calc-cost-hr').innerText = formatBRL(totalCostPerHour) + '/h';
+      document.getElementById('calc-target-km').innerText = formatBRL(targetPerKm) + '/km';
+      document.getElementById('calc-target-hr').innerText = formatBRL(targetPerHour) + '/h';
+
+      document.getElementById('calc-gross-day').innerText = formatBRL(grossNeededDay);
+      document.getElementById('calc-gross-week').innerText = formatBRL(grossNeededWeek);
+      document.getElementById('calc-gross-month').innerText = formatBRL(grossNeededMonth);
+
+      saveStorage(STORAGE_KEY_CONFIG, appConfig);
+    }
+
+    function saveConfig(showMsg = false) {
+      appConfig = readConfigInputs();
+      saveStorage(STORAGE_KEY_CONFIG, appConfig);
+      recalculateRates();
+      updateDashboard();
+      if (showMsg) showToast('Parâmetros e metas salvos com sucesso!');
+    }
+
+    function prefillFuelForm() {
+      const prevOdoInput = document.getElementById('fuel-prev-odo');
+      if (appFuel.length > 0) {
+        prevOdoInput.value = appFuel[0].currOdo;
+      } else {
+        prevOdoInput.value = '';
+      }
+      
+      document.getElementById('fuel-type').value = 'Gasolina';
+      if (!document.getElementById('fuel-price-per-l').value) {
+        document.getElementById('fuel-price-per-l').value = appConfig.fuelPrice || 5.89;
+      }
+      calculateFuelLive();
+    }
+
+    function onFuelLitersChanged() {
+      const liters = getFieldNum('fuel-liters', 0);
+      const priceL = getFieldNum('fuel-price-per-l', 0);
+      const totalCost = getFieldNum('fuel-total-cost', 0);
+
+      if (liters > 0) {
+        if (priceL > 0) {
+          document.getElementById('fuel-total-cost').value = (liters * priceL).toFixed(2);
+        } else if (totalCost > 0) {
+          document.getElementById('fuel-price-per-l').value = (totalCost / liters).toFixed(2);
+        }
+      }
+      calculateFuelLive();
+    }
+
+    function onFuelPricePerLiterChanged() {
+      const liters = getFieldNum('fuel-liters', 0);
+      const priceL = getFieldNum('fuel-price-per-l', 0);
+
+      if (liters > 0 && priceL > 0) {
+        document.getElementById('fuel-total-cost').value = (liters * priceL).toFixed(2);
+      }
+      calculateFuelLive();
+    }
+
+    function onFuelTotalCostChanged() {
+      const liters = getFieldNum('fuel-liters', 0);
+      const totalCost = getFieldNum('fuel-total-cost', 0);
+
+      if (liters > 0 && totalCost > 0) {
+        document.getElementById('fuel-price-per-l').value = (totalCost / liters).toFixed(2);
+      }
+      calculateFuelLive();
+    }
+
+    function calculateFuelLive() {
+      const prevOdo = getFieldNum('fuel-prev-odo', 0);
+      const currOdo = getFieldNum('fuel-curr-odo', 0);
+      const liters = getFieldNum('fuel-liters', 0);
+      const totalCost = getFieldNum('fuel-total-cost', 0);
+
+      const diffKm = (currOdo > 0 && prevOdo > 0 && currOdo > prevOdo) ? currOdo - prevOdo : 0;
+      const realKml = (diffKm > 0 && liters > 0) ? (diffKm / liters) : 0;
+      const costPerKm = (diffKm > 0 && totalCost > 0) ? (totalCost / diffKm) : (realKml > 0 && totalCost > 0 && liters > 0 ? (totalCost/liters)/realKml : 0);
+
+      document.getElementById('prev-km-diff').innerText = diffKm > 0 ? `${diffKm.toLocaleString()} Km` : '-- Km';
+      document.getElementById('prev-kml').innerText = realKml > 0 ? `${realKml.toFixed(2)} Km/L` : '-- Km/L';
+      document.getElementById('prev-cost-km').innerText = costPerKm > 0 ? formatBRL(costPerKm) : 'R$ --';
+    }
+
+    function handleSaveFuel(e) {
+      e.preventDefault();
+      const prevOdo = getFieldNum('fuel-prev-odo', 0);
+      const currOdo = getFieldNum('fuel-curr-odo', 0);
+      const fuelType = document.getElementById('fuel-type').value;
+      const liters = getFieldNum('fuel-liters', 0);
+      const pricePerL = getFieldNum('fuel-price-per-l', 0);
+      const totalCost = getFieldNum('fuel-total-cost', 0);
+      const date = document.getElementById('fuel-date').value;
+      const station = document.getElementById('fuel-station').value.trim();
+
+      if (prevOdo > 0 && currOdo <= prevOdo) {
+        alert('O Hodômetro Atual deve ser MAIOR que o Hodômetro Anterior.');
+        return;
+      }
+
+      const diffKm = prevOdo > 0 ? (currOdo - prevOdo) : 0;
+      const realKml = (diffKm > 0 && liters > 0) ? Number((diffKm / liters).toFixed(2)) : 0;
+      const costPerKm = (diffKm > 0 && totalCost > 0) ? Number((totalCost / diffKm).toFixed(2)) : 0;
+
+      const newEntry = {
+        id: Date.now().toString(),
+        date,
+        prevOdo,
+        currOdo,
+        diffKm,
+        fuelType,
+        liters,
+        pricePerL,
+        totalCost,
+        realKml,
+        costPerKm,
+        station
+      };
+
+      appFuel.unshift(newEntry);
+      saveStorage(STORAGE_KEY_FUEL, appFuel);
+
+      const cashflowEntry = {
+        id: 'fuel_' + newEntry.id,
+        type: 'expense',
+        category: 'Combustível',
+        amount: totalCost,
+        grossAmount: totalCost,
+        feePercent: 0,
+        feeValue: 0,
+        payment: 'Débito',
+        date: date,
+        note: `Abastecimento ${fuelType} (${liters}L a ${formatBRL(pricePerL)}/L) - ${realKml > 0 ? realKml + ' Km/L' : ''}`
+      };
+      appCashflow.unshift(cashflowEntry);
+      saveStorage(STORAGE_KEY_CASHFLOW, appCashflow);
+
+      if (pricePerL > 0) {
+        appConfig.fuelPrice = pricePerL;
+      }
+      appConfig.fuelType = fuelType;
+      saveStorage(STORAGE_KEY_CONFIG, appConfig);
+
+      syncWeeklyKmlToConfig();
+      initConfigFormValues();
+      recalculateRates();
+
+      document.getElementById('fuel-liters').value = '';
+      document.getElementById('fuel-total-cost').value = '';
+      document.getElementById('fuel-station').value = '';
+      
+      updateLatestOdometerHeader();
+      renderFuelHistory();
+      updateDashboard();
+      showToast('Abastecimento registrado e lançado no Caixa!');
+    }
+
+    function deleteFuel(id) {
+      if (!confirm('Deseja realmente excluir este abastecimento?')) return;
+      appFuel = appFuel.filter(item => item.id !== id);
+      appCashflow = appCashflow.filter(item => item.id !== ('fuel_' + id));
+      saveStorage(STORAGE_KEY_FUEL, appFuel);
+      saveStorage(STORAGE_KEY_CASHFLOW, appCashflow);
+      
+      syncWeeklyKmlToConfig();
+      renderFuelHistory();
+      updateLatestOdometerHeader();
+      updateDashboard();
+      showToast('Abastecimento excluído.');
+    }
+
+    function renderFuelHistory() {
+      const container = document.getElementById('fuel-history-list');
+      if (appFuel.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:12px;">Nenhum abastecimento gravado.</div>';
+        return;
+      }
+
+      container.innerHTML = appFuel.map(item => `
+        <div class="list-item">
+          <div class="item-left">
+            <div class="item-cat">${item.fuelType} • ${item.liters} L ${item.station ? ' - ' + item.station : ''}</div>
+            <div class="item-meta">
+              📅 ${item.date} | Odo: ${item.currOdo.toLocaleString()} km 
+              ${item.diffKm > 0 ? `(+${item.diffKm} km)` : ''}
+            </div>
+            ${item.realKml > 0 ? `
+              <div style="font-size:0.75rem; color:var(--accent-yellow-light); font-weight:bold; margin-top:2px;">
+                ⚡ Média: ${item.realKml} Km/L | Custo: R$ ${item.costPerKm.toFixed(2)}/Km
+              </div>` : '<div style="font-size:0.72rem; color:var(--text-muted);">Primeiro registro (sem hodômetro anterior)</div>'}
+          </div>
+          <div class="item-right">
+            <div class="item-amount red">${formatBRL(item.totalCost)}</div>
+            <button class="action-icon-btn action-delete-btn" onclick="deleteFuel('${item.id}')" title="Excluir">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setCashflowType(type) {
+      currentCashflowType = type;
+      const tabGain = document.getElementById('tab-type-gain');
+      const tabExp = document.getElementById('tab-type-expense');
+      const submitBtn = document.getElementById('cf-submit-btn');
+      const amountLabel = document.getElementById('cf-amount-label');
+
+      if (type === 'gain') {
+        tabGain.className = 'type-tab active-gain';
+        tabExp.className = 'type-tab';
+        submitBtn.className = 'btn btn-green';
+        submitBtn.innerText = editingCashflowId ? 'Salvar Alterações (Ganho)' : 'Salvar Ganho (Corrida)';
+        amountLabel.innerText = 'Valor Bruto da Corrida (R$)*';
+      } else {
+        tabGain.className = 'type-tab';
+        tabExp.className = 'type-tab active-expense';
+        submitBtn.className = 'btn btn-red';
+        submitBtn.innerText = editingCashflowId ? 'Salvar Alterações (Gasto)' : 'Salvar Gasto (Despesa)';
+        amountLabel.innerText = 'Valor do Gasto (R$)*';
+      }
+      renderCategoryOptions();
+      onPaymentMethodChange();
+    }
+
+    function onPaymentMethodChange() {
+      const payment = document.getElementById('cf-payment').value;
+      const feeBox = document.getElementById('card-fee-container');
+      const rateInput = document.getElementById('cf-card-fee-rate');
+
+      if (currentCashflowType === 'gain' && (payment === 'Débito' || payment === 'Crédito')) {
+        feeBox.style.display = 'block';
+        if (!editingCashflowId) {
+          if (payment === 'Débito') {
+            rateInput.value = appConfig.rateDebit !== undefined ? appConfig.rateDebit : 1.99;
+          } else {
+            rateInput.value = appConfig.rateCredit !== undefined ? appConfig.rateCredit : 3.49;
+          }
+        }
+        updateCardFeeCalculation();
+      } else {
+        feeBox.style.display = 'none';
+      }
+    }
+
+    function updateCardFeeCalculation() {
+      const payment = document.getElementById('cf-payment').value;
+      if (currentCashflowType !== 'gain' || (payment !== 'Débito' && payment !== 'Crédito')) return;
+
+      const gross = getFieldNum('cf-amount', 0);
+      const rate = getFieldNum('cf-card-fee-rate', 0);
+
+      const feeAmount = (gross * rate) / 100;
+      const netAmount = Math.max(0, gross - feeAmount);
+
+      document.getElementById('cf-card-fee-amount').value = `- ${formatBRL(feeAmount)}`;
+      document.getElementById('cf-card-net-display').innerText = formatBRL(netAmount);
+    }
+
+    function renderCategoryOptions(selectedCat = null) {
+      const select = document.getElementById('cf-category');
+      const list = appCategories[currentCashflowType] || [];
+      select.innerHTML = list.map(c => `<option value="${c}" ${c === selectedCat ? 'selected' : ''}>${c}</option>`).join('');
+    }
+
+    function renderCategoryBadges() {
+      const gainContainer = document.getElementById('gain-categories-list');
+      const expContainer = document.getElementById('expense-categories-list');
+
+      gainContainer.innerHTML = appCategories.gain.map((c, i) => `
+        <span class="cat-tag">${c} <span class="cat-tag-remove" onclick="removeCategory('gain', ${i})">×</span></span>
+      `).join('');
+
+      expContainer.innerHTML = appCategories.expense.map((c, i) => `
+        <span class="cat-tag">${c} <span class="cat-tag-remove" onclick="removeCategory('expense', ${i})">×</span></span>
+      `).join('');
+    }
+
+    function handleAddCategory() {
+      const nameInput = document.getElementById('new-cat-name');
+      const typeSelect = document.getElementById('new-cat-type');
+      const name = nameInput.value.trim();
+      const type = typeSelect.value;
+
+      if (!name) return;
+      if (!appCategories[type].includes(name)) {
+        appCategories[type].push(name);
+        saveStorage(STORAGE_KEY_CATEGORIES, appCategories);
+        renderCategoryBadges();
+        renderCategoryOptions();
+        nameInput.value = '';
+        showToast('Categoria adicionada!');
+      }
+    }
+
+    function removeCategory(type, index) {
+      if (appCategories[type].length <= 1) {
+        alert('Mantenha pelo menos uma categoria.');
+        return;
+      }
+      appCategories[type].splice(index, 1);
+      saveStorage(STORAGE_KEY_CATEGORIES, appCategories);
+      renderCategoryBadges();
+      renderCategoryOptions();
+    }
+
+    function startEditCashflow(id) {
+      const item = appCashflow.find(cf => cf.id === id);
+      if (!item) return;
+
+      editingCashflowId = id;
+      document.getElementById('cf-edit-id').value = id;
+
+      document.getElementById('cf-edit-banner').style.display = 'flex';
+      document.getElementById('cf-form-title').innerText = 'Editar Lançamento';
+
+      setCashflowType(item.type);
+
+      const grossVal = (item.grossAmount !== undefined && item.grossAmount > 0) ? item.grossAmount : item.amount;
+      document.getElementById('cf-amount').value = grossVal;
+      document.getElementById('cf-payment').value = item.payment || 'Dinheiro';
+      
+      renderCategoryOptions(item.category);
+      document.getElementById('cf-category').value = item.category;
+      document.getElementById('cf-date').value = item.date;
+      document.getElementById('cf-note').value = item.note || '';
+
+      if (item.type === 'gain' && (item.payment === 'Débito' || item.payment === 'Crédito')) {
+        document.getElementById('cf-card-fee-rate').value = item.feePercent !== undefined ? item.feePercent : (item.payment === 'Débito' ? appConfig.rateDebit : appConfig.rateCredit);
+        updateCardFeeCalculation();
+      }
+
+      renderCashflowList();
+      document.getElementById('card-cashflow-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Preencha os campos para editar o lançamento.');
+    }
+
+    function cancelCashflowEdit() {
+      editingCashflowId = null;
+      document.getElementById('cf-edit-id').value = '';
+      document.getElementById('cf-edit-banner').style.display = 'none';
+      document.getElementById('cf-form-title').innerText = 'Novo Lançamento Financeiro';
+
+      document.getElementById('cf-amount').value = '';
+      document.getElementById('cf-note').value = '';
+      document.getElementById('cf-card-fee-amount').value = '';
+      document.getElementById('cf-card-net-display').innerText = 'R$ 0,00';
+      document.getElementById('cf-date').value = getLocalIsoDate();
+      setCashflowType('gain');
+
+      renderCashflowList();
+    }
+
+    function handleSaveCashflow(e) {
+      e.preventDefault();
+      const inputAmount = getFieldNum('cf-amount', 0);
+      const category = document.getElementById('cf-category').value;
+      const payment = document.getElementById('cf-payment').value;
+      const date = document.getElementById('cf-date').value;
+      const note = document.getElementById('cf-note').value.trim();
+
+      if (!inputAmount || inputAmount <= 0) return;
+
+      let finalAmount = inputAmount;
+      let feePercent = 0;
+      let feeValue = 0;
+      let grossAmount = inputAmount;
+
+      if (currentCashflowType === 'gain' && (payment === 'Débito' || payment === 'Crédito')) {
+        feePercent = getFieldNum('cf-card-fee-rate', 0);
+        feeValue = (grossAmount * feePercent) / 100;
+        finalAmount = Number((grossAmount - feeValue).toFixed(2));
+      }
+
+      if (editingCashflowId) {
+        const index = appCashflow.findIndex(cf => cf.id === editingCashflowId);
+        if (index !== -1) {
+          appCashflow[index] = {
+            ...appCashflow[index],
+            type: currentCashflowType,
+            amount: finalAmount,
+            grossAmount: grossAmount,
+            feePercent: feePercent,
+            feeValue: feeValue,
+            category,
+            payment,
+            date,
+            note
+          };
+          saveStorage(STORAGE_KEY_CASHFLOW, appCashflow);
+          showToast('Lançamento atualizado com sucesso!');
+        }
+        cancelCashflowEdit();
+      } else {
+        const newEntry = {
+          id: Date.now().toString(),
+          type: currentCashflowType,
+          amount: finalAmount,
+          grossAmount: grossAmount,
+          feePercent: feePercent,
+          feeValue: feeValue,
+          category,
+          payment,
+          date,
+          note
+        };
+
+        appCashflow.unshift(newEntry);
+        saveStorage(STORAGE_KEY_CASHFLOW, appCashflow);
+
+        document.getElementById('cf-amount').value = '';
+        document.getElementById('cf-note').value = '';
+        document.getElementById('cf-card-fee-amount').value = '';
+        document.getElementById('cf-card-net-display').innerText = 'R$ 0,00';
+        showToast(currentCashflowType === 'gain' ? 'Ganho registrado com valor líquido real!' : 'Despesa registrada com sucesso!');
+      }
+
+      renderCashflowList();
+      updateDashboard();
+    }
+
+    function deleteCashflow(id) {
+      if (!confirm('Deseja excluir este lançamento?')) return;
+      if (editingCashflowId === id) cancelCashflowEdit();
+
+      appCashflow = appCashflow.filter(item => item.id !== id);
+      saveStorage(STORAGE_KEY_CASHFLOW, appCashflow);
+      renderCashflowList();
+      updateDashboard();
+      showToast('Lançamento excluído.');
+    }
+
+    function renderCashflowList() {
+      const container = document.getElementById('cashflow-full-list');
+      if (appCashflow.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:12px;">Nenhum lançamento no caixa.</div>';
+        return;
+      }
+
+      container.innerHTML = appCashflow.map(item => {
+        const isCardWithFee = item.feePercent > 0;
+        const isEditingThis = editingCashflowId === item.id;
+        return `
+          <div class="list-item ${isEditingThis ? 'is-editing' : ''}">
+            <div class="item-left">
+              <div class="item-cat">${item.category} ${isEditingThis ? '<span style="font-size:0.7rem; color:var(--accent-yellow); font-weight:normal;">(em edição)</span>' : ''}</div>
+              <div class="item-meta">
+                📅 ${item.date} • ${item.payment}
+                ${isCardWithFee ? `(Bruto: ${formatBRL(item.grossAmount)} - ${item.feePercent}%: -${formatBRL(item.feeValue)})` : ''}
+                ${item.note ? '• ' + item.note : ''}
+              </div>
+            </div>
+            <div class="item-right">
+              <div class="item-amount ${item.type === 'gain' ? 'green' : 'red'}">
+                ${item.type === 'gain' ? '+' : '-'} ${formatBRL(item.amount)}
+              </div>
+              <div class="item-actions">
+                <button class="action-icon-btn action-edit-btn" onclick="startEditCashflow('${item.id}')" title="Editar lançamento">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <button class="action-icon-btn action-delete-btn" onclick="deleteCashflow('${item.id}')" title="Excluir lançamento">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setPeriod(period, btnEl) {
+      currentPeriod = period;
+      document.querySelectorAll('.period-btn').forEach(btn => btn.classList.remove('active'));
+      if (btnEl) {
+        btnEl.classList.add('active');
+      } else {
+        const btnIndex = period === 'daily' ? 0 : (period === 'weekly' ? 1 : 2);
+        document.querySelectorAll('.period-btn')[btnIndex].classList.add('active');
+      }
+
+      updateDashboard();
+    }
+
+    function getFilteredCashflow(period) {
+      const todayStr = getLocalIsoDate();
+      const now = new Date();
+      const weekRange = getCurrentWeekDateRange();
+
+      return appCashflow.filter(item => {
+        if (!item.date) return false;
+
+        if (period === 'daily') {
+          return item.date === todayStr;
+        } else if (period === 'weekly') {
+          return item.date >= weekRange.startDateStr && item.date <= weekRange.endDateStr;
+        } else if (period === 'monthly') {
+          const [itemYear, itemMonth] = item.date.split('-');
+          return parseInt(itemYear) === now.getFullYear() && (parseInt(itemMonth) - 1) === now.getMonth();
+        }
+        return true;
+      });
+    }
+
+    function cycleConsumptionMode() {
+      currentConsumptionIndex = (currentConsumptionIndex + 1) % consumptionCycle.length;
+      updateDashboard();
+    }
+
+    function buildIntervals(period) {
+      const intervals = [];
+      const now = new Date();
+      const dayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+      const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+      if (period === 'daily') {
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const iso = toIsoDate(d);
+          const dayOfWeekName = dayNames[d.getDay()];
+          const dateBR = formatDateBR(iso);
+
+          intervals.push({
+            id: iso,
+            chartLabel: dayOfWeekName,
+            periodTitle: dayOfWeekName,
+            periodDate: dateBR,
+            extratoHeader: `${dayOfWeekName} • ${dateBR}`,
+            filterFn: (item) => item.date === iso
+          });
+        }
+      } else if (period === 'weekly') {
+        const currentDayOfWeek = now.getDay();
+        const distToMonday = (currentDayOfWeek === 0 ? -6 : 1) - currentDayOfWeek;
+        const baseMonday = new Date(now);
+        baseMonday.setDate(now.getDate() + distToMonday);
+
+        for (let i = 0; i < 5; i++) {
+          const monday = new Date(baseMonday);
+          monday.setDate(baseMonday.getDate() - (i * 7));
+          const sunday = new Date(monday);
+          sunday.setDate(monday.getDate() + 6);
+
+          const startIso = toIsoDate(monday);
+          const endIso = toIsoDate(sunday);
+          const dateRangeLabel = `${formatDateBR(startIso)} a ${formatDateBR(endIso)}`;
+
+          intervals.push({
+            id: `w_${startIso}`,
+            chartLabel: dateRangeLabel,
+            periodTitle: 'Semana',
+            periodDate: dateRangeLabel,
+            extratoHeader: dateRangeLabel,
+            filterFn: (item) => item.date >= startIso && item.date <= endIso
+          });
+        }
+      } else if (period === 'monthly') {
+        for (let i = 0; i < 5; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const year = d.getFullYear();
+          const monthIdx = d.getMonth();
+          const mName = monthNames[monthIdx];
+
+          intervals.push({
+            id: `m_${year}_${monthIdx}`,
+            chartLabel: mName,
+            periodTitle: mName,
+            periodDate: `${year}`,
+            extratoHeader: `${mName} • ${year}`,
+            filterFn: (item) => {
+              if (!item.date) return false;
+              const [iYear, iMonth] = item.date.split('-');
+              return parseInt(iYear) === year && (parseInt(iMonth) - 1) === monthIdx;
+            }
+          });
+        }
+      }
+
+      return intervals;
+    }
+
+    function updateDashboard() {
+      const now = new Date();
+      const todayStr = getLocalIsoDate();
+      const weekRange = getCurrentWeekDateRange();
+
+      // Dynamic Title & Badge
+      const balancoTitleEl = document.getElementById('balanco-card-title');
+      const dateRangeEl = document.getElementById('period-date-range');
+      const periodLabels = { daily: 'Diário', weekly: 'Semanal', monthly: 'Mensal' };
+
+      if (balancoTitleEl) {
+        balancoTitleEl.innerText = `Balanço do Período (${periodLabels[currentPeriod]})`;
+      }
+
+      if (dateRangeEl) {
+        if (currentPeriod === 'daily') {
+          dateRangeEl.innerText = `Hoje (${formatDateBR(todayStr)})`;
+        } else if (currentPeriod === 'weekly') {
+          dateRangeEl.innerText = `${weekRange.label}`;
+        } else if (currentPeriod === 'monthly') {
+          const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+          dateRangeEl.innerText = `${monthNames[now.getMonth()]}/${now.getFullYear()}`;
+        }
+      }
+
+      const filtered = getFilteredCashflow(currentPeriod);
+
+      let income = 0;
+      let expense = 0;
+      let fuelExpense = 0;
+      let runsCount = 0;
+
+      filtered.forEach(item => {
+        if (item.type === 'gain') {
+          income += item.amount;
+          runsCount++;
+        } else {
+          expense += item.amount;
+          if (item.category === 'Combustível') fuelExpense += item.amount;
+        }
+      });
+
+      const profit = income - expense;
+      const margin = income > 0 ? ((profit / income) * 100).toFixed(0) : 0;
+
+      document.getElementById('stat-income').innerText = formatBRL(income);
+      document.getElementById('stat-income-runs').innerText = `${runsCount} lançamentos`;
+      document.getElementById('stat-expense').innerText = formatBRL(expense);
+      document.getElementById('stat-fuel-portion').innerText = `Combustível: ${formatBRL(fuelExpense)}`;
+      
+      const profitEl = document.getElementById('stat-profit');
+      profitEl.innerText = formatBRL(profit);
+      profitEl.className = 'stat-value ' + (profit >= 0 ? 'green' : 'red');
+      document.getElementById('stat-margin-label').innerText = `Margem Líquida: ${margin}%`;
+
+      // Targets Math from Config
+      const daysMonth = (appConfig.daysWeek * 52) / 12;
+      const fuelCostPerKm = appConfig.fuelKml > 0 ? ((appConfig.fuelPrice || 0) / appConfig.fuelKml) : 0;
+      const kmMonth = daysMonth * (appConfig.kmDay || 0);
+      const monthlyTax = (appConfig.costAnnualTax || 0) / 12;
+      const fixedMonthlyCosts = (appConfig.costFinan || 0) + (appConfig.costMaint || 0) + (appConfig.costInsurance || 0) + (appConfig.costOther || 0) + monthlyTax;
+      const targetProfitMonth = ((appConfig.targetProfitWeek || 0) * 52) / 12;
+      const grossNeededMonth = fixedMonthlyCosts + (fuelCostPerKm * kmMonth) + targetProfitMonth;
+
+      let targetGoal = 0;
+      if (currentPeriod === 'daily') targetGoal = daysMonth > 0 ? (grossNeededMonth / daysMonth) : 0;
+      else if (currentPeriod === 'weekly') targetGoal = (grossNeededMonth * 12) / 52;
+      else targetGoal = grossNeededMonth;
+
+      const pct = targetGoal > 0 ? Math.min(100, Math.round((income / targetGoal) * 100)) : (income > 0 ? 100 : 0);
+      document.getElementById('target-pct').innerText = `${pct}%`;
+      document.getElementById('target-fill').style.width = `${pct}%`;
+      document.getElementById('target-achieved').innerText = formatBRL(income);
+      document.getElementById('target-goal').innerText = formatBRL(targetGoal);
+
+      // Metas references per Km for Performance comparison
+      const targetPerKm = kmMonth > 0 ? (grossNeededMonth / kmMonth) : 0;
+      const refKml = appConfig.fuelKml || 10.0;
+      const refPriceL = appConfig.fuelPrice || 5.89;
+
+      // Consumption Mode
+      const currentMode = consumptionCycle[currentConsumptionIndex];
+      const kmlLabelEl = document.getElementById('stat-kml-label');
+      const kmlSubEl = document.getElementById('stat-kml-sub');
+      const costSubEl = document.getElementById('stat-cost-sub');
+      let targetFuelList = [];
+
+      if (currentMode === 'real') {
+        kmlLabelEl.innerText = 'Consumo Médio Real';
+        kmlSubEl.innerText = 'Geral (Todos os Tanques)';
+        costSubEl.innerText = 'Média Geral / Km';
+        targetFuelList = appFuel;
+      } else if (currentMode === 'daily') {
+        kmlLabelEl.innerText = 'Consumo Médio Diário';
+        kmlSubEl.innerText = `Hoje (${formatDateBR(todayStr)})`;
+        costSubEl.innerText = 'Média de Hoje / Km';
+        targetFuelList = appFuel.filter(f => f.date === todayStr);
+      } else if (currentMode === 'weekly') {
+        kmlLabelEl.innerText = 'Consumo Médio Semanal';
+        kmlSubEl.innerText = 'Semana Atual';
+        costSubEl.innerText = 'Média da Semana / Km';
+        targetFuelList = appFuel.filter(f => f.date >= weekRange.startDateStr && f.date <= weekRange.endDateStr);
+      } else if (currentMode === 'monthly') {
+        kmlLabelEl.innerText = 'Consumo Médio Mensal';
+        kmlSubEl.innerText = 'Mês Atual';
+        costSubEl.innerText = 'Média do Mês / Km';
+        targetFuelList = appFuel.filter(f => {
+          if (!f.date) return false;
+          const [y, m] = f.date.split('-');
+          return parseInt(y) === now.getFullYear() && (parseInt(m) - 1) === now.getMonth();
+        });
+      }
+
+      const validFuels = targetFuelList.filter(f => f.realKml > 0);
+      if (validFuels.length > 0) {
+        const totalKm = validFuels.reduce((acc, cur) => acc + (cur.diffKm || 0), 0);
+        const totalLiters = validFuels.reduce((acc, cur) => acc + (cur.liters || 0), 0);
+        const totalCost = validFuels.reduce((acc, cur) => acc + (cur.totalCost || 0), 0);
+
+        const avgKml = totalLiters > 0 ? (totalKm / totalLiters) : (validFuels.reduce((acc, cur) => acc + cur.realKml, 0) / validFuels.length);
+        const avgCostKm = totalKm > 0 ? (totalCost / totalKm) : (validFuels.reduce((acc, cur) => acc + cur.costPerKm, 0) / validFuels.length);
+
+        document.getElementById('stat-real-kml').innerText = `${avgKml.toFixed(2)} Km/L`;
+        document.getElementById('stat-cost-per-km').innerText = formatBRL(avgCostKm);
+      } else {
+        if (currentMode === 'real') {
+          document.getElementById('stat-real-kml').innerText = `${appConfig.fuelKml.toFixed(1)} Km/L (Est.)`;
+          const estCostKm = appConfig.fuelKml > 0 ? ((appConfig.fuelPrice || 0) / appConfig.fuelKml) : 0;
+          document.getElementById('stat-cost-per-km').innerText = formatBRL(estCostKm);
+        } else {
+          document.getElementById('stat-real-kml').innerText = `-- Km/L`;
+          document.getElementById('stat-cost-per-km').innerText = `R$ --`;
+        }
+      }
+
+      // ========================================================
+      // COMPUTATION FOR INTERVALS (Used in all 3 sub-tabs)
+      // ========================================================
+      const intervals = buildIntervals(currentPeriod);
+      const computedIntervals = intervals.map(inter => {
+        const items = appCashflow.filter(inter.filterFn);
+        const fuels = appFuel.filter(inter.filterFn);
+
+        let rec = 0;
+        let gast = 0;
+        const categoriesMap = {};
+
+        items.forEach(it => {
+          if (it.type === 'gain') {
+            rec += it.amount;
+          } else {
+            gast += it.amount;
+            const catName = it.category || 'Outros';
+            categoriesMap[catName] = (categoriesMap[catName] || 0) + it.amount;
+          }
+        });
+
+        const luc = rec - gast;
+
+        const validF = fuels.filter(f => f.realKml > 0 || (f.diffKm > 0 && f.liters > 0));
+        const rodagemKm = validF.reduce((acc, cur) => acc + (cur.diffKm || 0), 0);
+        const fuelLiters = fuels.reduce((acc, cur) => acc + (cur.liters || 0), 0);
+        const fuelSpent = fuels.reduce((acc, cur) => acc + (cur.totalCost || 0), 0);
+        const avgKmlPeriod = (fuelLiters > 0 && rodagemKm > 0) ? (rodagemKm / fuelLiters) : 0;
+        const avgPricePerLiter = fuelLiters > 0 ? (fuelSpent / fuelLiters) : 0;
+        const ganhoPorKm = (rodagemKm > 0 && rec > 0) ? (rec / rodagemKm) : 0;
+
+        return {
+          ...inter,
+          receita: rec,
+          gasto: gast,
+          lucro: luc,
+          categoriesMap: categoriesMap,
+          itemsCount: items.length,
+          fuelsCount: fuels.length,
+          rodagemKm: rodagemKm,
+          fuelLiters: fuelLiters,
+          fuelSpent: fuelSpent,
+          avgKmlPeriod: avgKmlPeriod,
+          avgPricePerLiter: avgPricePerLiter,
+          ganhoPorKm: ganhoPorKm
+        };
+      });
+
+      // ========================================================
+      // 1. RENDER FINANCEIRO SUB-TAB (Ganho & Extrato Detalhado)
+      // ========================================================
+      const ganhoTitleEl = document.getElementById('ganho-section-title');
+      const ganhoMetaEl = document.getElementById('ganho-section-meta');
+      const ganhoBarsContainer = document.getElementById('ganho-bars-container');
+      const ganhoBreakdownContainer = document.getElementById('ganho-breakdown-container');
+
+      const periodTitles = { daily: 'Ganho diário', weekly: 'Ganho semanal', monthly: 'Ganho mensal' };
+      ganhoTitleEl.innerText = periodTitles[currentPeriod];
+      ganhoMetaEl.innerHTML = `Meta: <b>${formatBRL(targetGoal)}</b>`;
+
+      const maxVal = Math.max(targetGoal, ...computedIntervals.map(ci => ci.receita));
+      const targetLinePercent = maxVal > 0 ? Math.min(85, Math.max(35, (targetGoal / (maxVal * 1.15)) * 100)) : 70;
+
+      ganhoBarsContainer.innerHTML = computedIntervals.map(ci => {
+        const isReached = targetGoal > 0 && ci.receita >= targetGoal;
+        const hasGain = ci.receita > 0;
+        let barWidthPercent = 0;
+        if (maxVal > 0 && ci.receita > 0) {
+          barWidthPercent = Math.min(100, (ci.receita / (maxVal * 1.15)) * 100);
+        }
+
+        let valClass = 'zero';
+        let barClass = 'under-meta';
+        if (isReached) {
+          valClass = 'reached';
+          barClass = 'reached-meta';
+        } else if (hasGain) {
+          valClass = 'under';
+          barClass = 'under-meta';
+        }
+
+        return `
+          <div class="chart-row">
+            <div class="chart-row-label">${ci.chartLabel}</div>
+            <div class="chart-track">
+              <div class="chart-fill ${barClass}" style="width: ${barWidthPercent}%;"></div>
+              <div class="chart-target-tick" style="left: ${targetLinePercent}%;" title="Meta: ${formatBRL(targetGoal)}"></div>
+            </div>
+            <div class="chart-row-val ${valClass}">${formatBRL(ci.receita)}</div>
+          </div>
+        `;
+      }).join('');
+
+      ganhoBreakdownContainer.innerHTML = computedIntervals.map(ci => {
+        const lucroColor = ci.lucro > 0 ? 'var(--accent-green)' : (ci.lucro < 0 ? 'var(--accent-red)' : 'var(--text-main)');
+        return `
+          <div class="breakdown-item">
+            <div class="breakdown-period">
+              <span class="breakdown-period-name">${ci.periodTitle}</span>
+              <span class="breakdown-period-date">${ci.periodDate}</span>
+            </div>
+            <div class="breakdown-stats">
+              <div class="breakdown-col">
+                <span class="breakdown-col-lbl">Receita</span>
+                <span class="breakdown-col-val" style="color: ${ci.receita > 0 ? 'var(--accent-green)' : 'var(--text-main)'};">
+                  ${ci.receita > 0 ? '+' : ''}${formatBRL(ci.receita)}
+                </span>
+              </div>
+              <div class="breakdown-col">
+                <span class="breakdown-col-lbl">Gasto</span>
+                <span class="breakdown-col-val" style="color: ${ci.gasto > 0 ? 'var(--accent-red)' : 'var(--text-main)'};">
+                  ${ci.gasto > 0 ? '-' : ''}${formatBRL(ci.gasto)}
+                </span>
+              </div>
+              <div class="breakdown-col">
+                <span class="breakdown-col-lbl">Lucro</span>
+                <span class="breakdown-col-val" style="color: ${lucroColor};">
+                  ${formatBRL(ci.lucro)}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const extratoTitleEl = document.getElementById('extrato-section-title');
+      const extratoContainer = document.getElementById('extrato-cards-container');
+      const extratoTitles = { daily: 'Extrato diário', weekly: 'Extrato semanal', monthly: 'Extrato mensal' };
+      extratoTitleEl.innerText = extratoTitles[currentPeriod];
+
+      extratoContainer.innerHTML = computedIntervals.map(ci => {
+        const hasTransactions = ci.itemsCount > 0;
+        let rowsHtml = '';
+
+        if (!hasTransactions) {
+          rowsHtml = `<div class="extrato-empty">Não existem transações para o período</div>`;
+        } else {
+          if (ci.receita > 0) {
+            rowsHtml += `
+              <div class="extrato-row">
+                <span class="extrato-row-lbl">Ganhos</span>
+                <span class="extrato-row-val" style="color: var(--accent-green);">+${formatBRL(ci.receita)}</span>
+              </div>
+            `;
+          }
+          const catEntries = Object.entries(ci.categoriesMap);
+          catEntries.forEach(([catName, catVal]) => {
+            rowsHtml += `
+              <div class="extrato-row">
+                <span class="extrato-row-lbl">${catName}</span>
+                <span class="extrato-row-val" style="color: var(--accent-red);">-${formatBRL(catVal)}</span>
+              </div>
+            `;
+          });
+        }
+
+        return `
+          <div class="extrato-card-box">
+            <div class="extrato-header">
+              <span class="extrato-title-date">${ci.extratoHeader}</span>
+              <button class="extrato-edit-btn" onclick="switchView('view-cashflow')">
+                Editar ✏️
+              </button>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }).join('');
+
+      // ========================================================
+      // 2. RENDER PERFORMANCE SUB-TAB (Rendimento, Ganho/Km, Economia)
+      // ========================================================
+      const periodColName = currentPeriod === 'daily' ? 'Dia' : (currentPeriod === 'weekly' ? 'Semana' : 'Mês');
+      document.getElementById('perf-th-period-1').innerText = periodColName;
+      document.getElementById('perf-th-period-2').innerText = periodColName;
+
+      document.getElementById('perf-rendimento-badge').innerHTML = `Média: <b>${refKml.toFixed(1)} km/l</b>`;
+      document.getElementById('perf-ganhokm-badge').innerHTML = `Média: <b>${formatBRL(targetPerKm)}/km</b>`;
+      document.getElementById('perf-economia-badge').innerHTML = `Média: <b>${formatBRL(refPriceL)}/L</b>`;
+
+      // 1. Rendimento Km/L Rows
+      const rendimentoBody = document.getElementById('perf-table-rendimento-body');
+      rendimentoBody.innerHTML = computedIntervals.map(ci => {
+        const hasKml = ci.avgKmlPeriod > 0;
+        if (!hasKml) {
+          return `
+            <tr>
+              <td class="perf-period-col">${ci.chartLabel}</td>
+              <td colspan="3" class="text-center perf-ref-gray" style="font-size:0.75rem;">Não há dados suficientes</td>
+            </tr>
+          `;
+        }
+
+        const diffPct = refKml > 0 ? (((ci.avgKmlPeriod - refKml) / refKml) * 100) : 0;
+        const isBetter = diffPct >= 0;
+        const refClass = isBetter ? 'perf-ref-green' : 'perf-ref-red';
+        const arrow = isBetter ? '▲ +' : '▼ ';
+
+        return `
+          <tr>
+            <td class="perf-period-col">${ci.chartLabel}</td>
+            <td class="text-center perf-val-bold">${ci.rodagemKm > 0 ? ci.rodagemKm.toLocaleString() + 'km' : '0km'}</td>
+            <td class="text-center perf-val-blue">${ci.avgKmlPeriod.toFixed(2)}km/l</td>
+            <td class="${refClass}">${arrow}${diffPct.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      // 2. Ganho/Km Rows
+      const ganhokmBody = document.getElementById('perf-table-ganhokm-body');
+      ganhokmBody.innerHTML = computedIntervals.map(ci => {
+        const hasGanhoKm = ci.ganhoPorKm > 0;
+        if (!hasGanhoKm) {
+          return `
+            <tr>
+              <td class="perf-period-col">${ci.chartLabel}</td>
+              <td colspan="3" class="text-center perf-ref-gray" style="font-size:0.75rem;">Não há dados suficientes</td>
+            </tr>
+          `;
+        }
+
+        const diffPct = targetPerKm > 0 ? (((ci.ganhoPorKm - targetPerKm) / targetPerKm) * 100) : 0;
+        const isBetter = diffPct >= 0;
+        const refClass = isBetter ? 'perf-ref-green' : 'perf-ref-red';
+        const arrow = isBetter ? '▲ +' : '▼ ';
+
+        return `
+          <tr>
+            <td class="perf-period-col">${ci.chartLabel}</td>
+            <td class="text-center perf-val-bold">+${formatBRL(ci.receita)}</td>
+            <td class="text-center perf-val-blue">+${formatBRL(ci.ganhoPorKm)}/km</td>
+            <td class="${refClass}">${arrow}${diffPct.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      // 3. Economia (Combustível) Bars & Cards
+      const maxFuelSpent = Math.max(1, ...computedIntervals.map(ci => ci.fuelSpent));
+      const economiaBarsContainer = document.getElementById('perf-economia-bars');
+      const economiaCardsContainer = document.getElementById('perf-economia-cards');
+
+      economiaBarsContainer.innerHTML = computedIntervals.map(ci => {
+        const hasSpent = ci.fuelSpent > 0;
+        const barWidth = hasSpent ? Math.min(100, Math.max(15, (ci.fuelSpent / maxFuelSpent) * 100)) : 0;
+
+        return `
+          <div class="chart-row">
+            <div class="chart-row-label">${ci.chartLabel}</div>
+            <div class="chart-track">
+              <div class="chart-fill ${hasSpent ? 'under-meta' : ''}" style="width: ${barWidth}%;"></div>
+            </div>
+            <div class="chart-row-val ${hasSpent ? 'under' : 'zero'}">${formatBRL(ci.fuelSpent)}</div>
+          </div>
+        `;
+      }).join('');
+
+      economiaCardsContainer.innerHTML = computedIntervals.map(ci => {
+        const hasFuel = ci.fuelSpent > 0;
+        if (!hasFuel) {
+          return `
+            <div class="breakdown-item" style="padding: 8px 12px;">
+              <div class="breakdown-period">
+                <span class="breakdown-period-name">${ci.periodTitle}</span>
+                <span class="breakdown-period-date">${ci.periodDate}</span>
+              </div>
+              <div class="perf-ref-gray" style="font-size: 0.75rem;">Não há dados suficientes</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="breakdown-item">
+            <div class="breakdown-period">
+              <span class="breakdown-period-name">${ci.periodTitle}</span>
+              <span class="breakdown-period-date">${ci.periodDate}</span>
+            </div>
+            <div class="breakdown-stats">
+              <div class="breakdown-col">
+                <span class="breakdown-col-lbl">Volume</span>
+                <span class="breakdown-col-val" style="color: var(--accent-blue);">${ci.fuelLiters.toFixed(2)}L</span>
+              </div>
+              <div class="breakdown-col">
+                <span class="breakdown-col-lbl">Total</span>
+                <span class="breakdown-col-val" style="color: var(--text-main);">${formatBRL(ci.fuelSpent)}</span>
+              </div>
+              <div class="breakdown-col">
+                <span class="breakdown-col-lbl">Por Litro</span>
+                <span class="breakdown-col-val" style="color: var(--accent-lime);">${formatBRL(ci.avgPricePerLiter)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportDataJSON() {
+      const backup = {
+        config: appConfig,
+        categories: appCategories,
+        cashflow: appCashflow,
+        fuel: appFuel,
+        exportDate: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `taxi_gestao_pro_v1.7_backup_${getLocalIsoDate()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImportDialog() {
+      document.getElementById('import-file-input').click();
+    }
+
+    function handleFileImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          
+          if (!parsed || typeof parsed !== 'object') {
+            throw new Error('Formato JSON inválido.');
+          }
+
+          if (parsed.config) {
+            appConfig = parsed.config;
+            saveStorage(STORAGE_KEY_CONFIG, appConfig);
+          }
+          if (parsed.categories) {
+            appCategories = parsed.categories;
+            saveStorage(STORAGE_KEY_CATEGORIES, appCategories);
+          }
+          if (Array.isArray(parsed.cashflow)) {
+            appCashflow = parsed.cashflow;
+            saveStorage(STORAGE_KEY_CASHFLOW, appCashflow);
+          }
+          if (Array.isArray(parsed.fuel)) {
+            appFuel = parsed.fuel;
+            saveStorage(STORAGE_KEY_FUEL, appFuel);
+          }
+
+          syncWeeklyKmlToConfig();
+          initConfigFormValues();
+          renderCategoryOptions();
+          renderCategoryBadges();
+          recalculateRates();
+          updateDashboard();
+          renderCashflowList();
+          renderFuelHistory();
+          updateLatestOdometerHeader();
+
+          showToast('Backup JSON restaurado com sucesso!');
+        } catch (err) {
+          alert('Erro ao importar backup: arquivo JSON corrompido ou inválido.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      if (confirm('ATENÇÃO: Deseja apagar todos os registros de caixa, abastecimentos e configurações? Esta ação não pode ser desfeita.')) {
+        localStorage.clear();
+        location.reload();
+      }
+    }
+  </script>
+</body>
+</html>
